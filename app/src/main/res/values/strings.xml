@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Task Mate</string>
+    <string name="supabase_url">https://xxxx.supabase.co</string>
+    <string name="supabase_anon_key">eyJhbGciOi...</string>
+
+    <string name="today">Today</string>
+    <string name="this_week">This Week</string>
+    <string name="this_month">This Month</string>
+    <string name="this_year">This Year</string>
+
+
+    <string name="total_tasks">Total Tasks:</string>
+    <string name="completed">Completed:</string>
+    <string name="overdue">Overdue:</string>
+
+    <string name="status_breakdown">Status Breakdown</string>
+    <string name="daily_completions">Daily Completions (Last 7 Days)</string>
+</resources>
