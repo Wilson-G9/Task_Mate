@@ -15,4 +15,12 @@
 
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
+
+    <!-- Kanban Colors -->
+    <color name="kanban_bg">#F4F5F7</color>
+    <color name="kanban_column_bg">#EBECF0</color>
+    <color name="kanban_todo_header">#42526E</color>
+    <color name="kanban_progress_header">#0052CC</color>
+    <color name="kanban_done_header">#00875A</color>
+    <color name="kanban_card_bg">#FFFFFF</color>
 </resources>

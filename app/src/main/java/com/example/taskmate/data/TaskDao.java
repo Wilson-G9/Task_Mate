@@ -47,6 +47,7 @@ public interface TaskDao {
             "SELECT " +
                     " (SELECT COUNT(*) FROM tasks WHERE dueDateMillis BETWEEN :start AND :end) AS total, " +
                     " (SELECT COUNT(*) FROM tasks WHERE isCompleted = 1 AND dueDateMillis BETWEEN :start AND :end) AS done, " +
+                    " (SELECT COUNT(*) FROM tasks WHERE isCompleted = 0 AND dueDateMillis BETWEEN :start AND :end) AS pending, " +
                     " (SELECT COUNT(*) FROM tasks WHERE isCompleted = 0 AND dueDateMillis BETWEEN :start AND :end AND dueDateMillis < :now) AS overdue"
     )
     LiveData<TaskStats> observeStatsInRange(long start, long end, long now);
@@ -54,6 +55,15 @@ public interface TaskDao {
     @Query("DELETE FROM tasks")
     void deleteAll();
 
+    @Query("DELETE FROM tasks WHERE id = :taskId")
+    void deleteTask(int taskId);
+
     @Query("SELECT * FROM tasks WHERE isCompleted = 0 AND dueDateMillis BETWEEN :start AND :end ORDER BY dueDateMillis ASC")
     List<Task> getPendingTasksForDay(long start, long end);
+
+    @Query("SELECT * FROM tasks WHERE id = :id")
+    Task getTaskById(int id);
+
+    @Query("UPDATE tasks SET status = :status WHERE id = :taskId")
+    void updateStatus(int taskId, int status);
 }

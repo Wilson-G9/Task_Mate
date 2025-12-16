@@ -47,6 +47,9 @@ public class TaskDetailActivity extends AppCompatActivity {
 
     private static final String HINT_TITLE = "What do you want to do?";
 
+    private int existingTaskId = -1;
+    private Task existingTask;
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -58,6 +61,34 @@ public class TaskDetailActivity extends AppCompatActivity {
         setupTitleHint();
         setupAttachment();
         setupActions();
+
+        // Check for existing task
+        if (getIntent().hasExtra("TASK_ID")) {
+            existingTaskId = getIntent().getIntExtra("TASK_ID", -1);
+            loadTask(existingTaskId);
+        }
+    }
+
+    private void loadTask(int taskId) {
+        TaskDatabase db = TaskDatabase.getInstance(getApplicationContext());
+        existingTask = db.taskDao().getTaskById(taskId);
+
+        if (existingTask != null) {
+            edtTaskTitle.setText(existingTask.title);
+            if (existingTask.notes != null) edtNote.setText(existingTask.notes);
+
+            if (existingTask.dueDateMillis != null) {
+                dueCal.setTimeInMillis(existingTask.dueDateMillis);
+                tvDueDate.setText(sdfDate.format(dueCal.getTime()));
+            }
+
+            if (existingTask.reminderMillis != null) {
+                remCal.setTimeInMillis(existingTask.reminderMillis);
+                tvReminder.setText(sdfDateTime.format(remCal.getTime()));
+            }
+
+            if (getSupportActionBar() != null) getSupportActionBar().setTitle("Edit Task");
+        }
     }
 
     private void bindViews() {
@@ -94,7 +125,24 @@ public class TaskDetailActivity extends AppCompatActivity {
 
     private void setupActions() {
         findViewById(R.id.btnSaveTask).setOnClickListener(v -> saveTask());
-        findViewById(R.id.btnDeleteTask).setOnClickListener(v -> finish());
+        findViewById(R.id.btnDeleteTask).setOnClickListener(v -> deleteTask());
+    }
+
+    private void deleteTask() {
+        if (existingTask != null) {
+            new AlertDialog.Builder(this)
+                    .setTitle("Delete Task")
+                    .setMessage("Are you sure you want to delete this task?")
+                    .setPositiveButton("Delete", (dialog, which) -> {
+                        TaskDatabase.getInstance(getApplicationContext()).taskDao().deleteTask(existingTask.id);
+                        Toast.makeText(this, "Task deleted", Toast.LENGTH_SHORT).show();
+                        finish();
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
+        } else {
+            finish();
+        }
     }
 
     // =================== ATTACHMENT (AlertDialog.setItems) ===================
@@ -185,7 +233,15 @@ public class TaskDetailActivity extends AppCompatActivity {
             return;
         }
 
-        Task task = new Task();
+        Task task;
+        if (existingTask != null) {
+            task = existingTask;
+        } else {
+            task = new Task();
+            task.status = 0; // Default to Todo
+            task.isCompleted = false;
+        }
+
         task.title = title;
 
         String notes = edtNote.getText().toString().trim();
@@ -193,9 +249,12 @@ public class TaskDetailActivity extends AppCompatActivity {
 
         task.dueDateMillis = dueCal.getTimeInMillis();
         task.reminderMillis = "None".contentEquals(tvReminder.getText()) ? null : remCal.getTimeInMillis();
-        task.isCompleted = false;
 
-        TaskDatabase.getInstance(getApplicationContext()).taskDao().insert(task);
+        if (existingTask != null) {
+            TaskDatabase.getInstance(getApplicationContext()).taskDao().update(task);
+        } else {
+            TaskDatabase.getInstance(getApplicationContext()).taskDao().insert(task);
+        }
 
         Toast.makeText(this, "Task saved", Toast.LENGTH_SHORT).show();
         finish();
