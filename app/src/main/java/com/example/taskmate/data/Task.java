@@ -14,6 +14,9 @@ public class Task {
     public Long dueDateMillis;
     public Long reminderMillis;
 
+    // 0: Todo, 1: In Progress, 2: Done
+    public int status;
+
     public boolean isCompleted;
 
 

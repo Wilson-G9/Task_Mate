@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.taskmate.R;
 import com.example.taskmate.data.Task;
 import com.example.taskmate.data.TaskDatabase;
+import com.example.taskmate.ui.kanban.KanbanFragment;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -26,6 +27,7 @@ public class HomeFragment extends Fragment {
     private RecyclerView rvTodayTasks;
     private TaskTodayAdapter adapter;
     private TaskDatabase db;
+    private View btnSwitchToBoard;
 
     public HomeFragment() {}
 
@@ -43,12 +45,20 @@ public class HomeFragment extends Fragment {
         tvCompletedCount = view.findViewById(R.id.tvCompletedCount);
         tvEmptyList = view.findViewById(R.id.tvEmptyList);
         rvTodayTasks = view.findViewById(R.id.rvTodayTasks);
+        btnSwitchToBoard = view.findViewById(R.id.btnSwitchToBoard);
 
         db = TaskDatabase.getInstance(requireContext());
 
         adapter = new TaskTodayAdapter(db, this::loadStatsAndList);
         rvTodayTasks.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvTodayTasks.setAdapter(adapter);
+
+        btnSwitchToBoard.setOnClickListener(v -> {
+            getParentFragmentManager().beginTransaction()
+                    .replace(R.id.containerMain, new KanbanFragment())
+                    .addToBackStack(null)
+                    .commit();
+        });
 
         return view;
     }

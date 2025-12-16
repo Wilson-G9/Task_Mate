@@ -9,7 +9,7 @@ import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-@Database(entities = {Task.class}, version = 2, exportSchema = false)
+@Database(entities = {Task.class}, version = 3, exportSchema = false)
 public abstract class TaskDatabase extends RoomDatabase {
 
     private static volatile TaskDatabase INSTANCE;
@@ -23,6 +23,16 @@ public abstract class TaskDatabase extends RoomDatabase {
         }
     };
 
+    private static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            // Add status column, default to 0 (Todo)
+            db.execSQL("ALTER TABLE tasks ADD COLUMN status INTEGER DEFAULT 0 NOT NULL");
+            // Migrate existing isCompleted=1 to status=2 (Done)
+            db.execSQL("UPDATE tasks SET status = 2 WHERE isCompleted = 1");
+        }
+    };
+
     public static TaskDatabase getInstance(Context context) {
         if (INSTANCE == null) {
             synchronized (TaskDatabase.class) {
@@ -32,7 +42,7 @@ public abstract class TaskDatabase extends RoomDatabase {
                                     TaskDatabase.class,
                                     "task_db"
                             )
-                            .addMigrations(MIGRATION_1_2)
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                             .allowMainThreadQueries()
                             .build();
                 }
